@@ -112,5 +112,43 @@ export interface Message {
   createdAt: string
 }
 
+/** Chat-managed business records (notes, actions, goals, etc.) */
+export type BusinessRecordType =
+  | 'note'
+  | 'action'
+  | 'goal'
+  | 'expense'
+  | 'revenue'
+  | 'other'
+
+export type BusinessRecordStatus = 'open' | 'done' | 'archived'
+
+export interface BusinessRecord {
+  id: string
+  userId: string
+  businessProfileId: string | null
+  type: BusinessRecordType
+  title: string
+  details: string
+  amount: number | null
+  status: BusinessRecordStatus
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PendingCrudAction {
+  id: string
+  userId: string
+  conversationId: string
+  operation: 'delete' | 'update'
+  target: 'record' | 'profile'
+  recordId: string
+  preview: string
+  /** For confirmed updates */
+  updatePatch?: Partial<Pick<BusinessRecord, 'title' | 'details' | 'status' | 'amount' | 'type'>>
+  profilePatch?: Partial<BusinessInput>
+  createdAt: string
+}
+
 /** @deprecated Prefer Message — kept for transitional typing */
 export type ChatMessage = Pick<Message, 'id' | 'role' | 'content'>

@@ -2,6 +2,7 @@ import type { BusinessAnalysis, Message } from '../types'
 import { formatDays, formatMMK, formatPercent } from '../lib/format'
 import { generateDemoReply } from '../lib/demoReply'
 import { saveMessage } from './conversationStore'
+import { getCrudHelpHints, handleCrudMessage } from './crudService'
 
 export type AiMode = 'demo' | 'ai'
 
@@ -73,6 +74,7 @@ export function getSuggestedQuestions(_analysis?: BusinessAnalysis | null): stri
     'Where am I losing money?',
     'What should I prioritize this month?',
     'What happens if sales decrease by 20%?',
+    ...getCrudHelpHints().slice(0, 2),
   ]
 }
 
@@ -117,13 +119,19 @@ async function receiveAiResponse(
 /**
  * Send a user message, persist it, get an AI/demo reply, persist the reply.
  * Conversations are user-scoped via conversationStore.
+ * CRUD intents are handled before falling back to advisory chat.
  */
 export async function sendMessage(options: {
   conversationId: string
   question: string
   analysis: BusinessAnalysis
   priorMessages: Message[]
-}): Promise<{ userMessage: Message; assistantMessage: Message; mode: AiMode }> {
+}): Promise<{
+  userMessage: Message
+  assistantMessage: Message
+  mode: AiMode
+  refreshedAnalysis?: BusinessAnalysis
+}> {
   const question = options.question.trim()
   if (!question) throw new Error('Message cannot be empty')
 
@@ -133,11 +141,29 @@ export async function sendMessage(options: {
     content: question,
   })
 
-  const { reply, mode } = await receiveAiResponse(
-    question,
-    options.analysis,
-    [...options.priorMessages, userMessage],
-  )
+  const crud = handleCrudMessage({
+    conversationId: options.conversationId,
+    message: question,
+    analysis: options.analysis,
+  })
+
+  let reply: string
+  let mode: AiMode = 'demo'
+  let refreshedAnalysis: BusinessAnalysis | undefined
+
+  if (crud.handled) {
+    await new Promise((r) => setTimeout(r, 250))
+    reply = crud.reply
+    refreshedAnalysis = crud.refreshedAnalysis
+  } else {
+    const ai = await receiveAiResponse(
+      question,
+      options.analysis,
+      [...options.priorMessages, userMessage],
+    )
+    reply = ai.reply
+    mode = ai.mode
+  }
 
   const assistantMessage = saveMessage({
     conversationId: options.conversationId,
@@ -145,7 +171,7 @@ export async function sendMessage(options: {
     content: reply,
   })
 
-  return { userMessage, assistantMessage, mode }
+  return { userMessage, assistantMessage, mode, refreshedAnalysis }
 }
 
 export { generateDemoReply }

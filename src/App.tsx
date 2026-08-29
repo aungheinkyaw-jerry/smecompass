@@ -108,6 +108,10 @@ export default function App() {
           analysis={analysis}
           onNeedCheckIn={startAnalyze}
           onOpenInsights={goInsights}
+          onAnalysisUpdated={(next) => {
+            setAnalysis(next)
+            setDraft(next.input)
+          }}
         />
       )}
     </AppShell>

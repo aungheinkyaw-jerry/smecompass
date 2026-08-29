@@ -19,6 +19,7 @@ interface BusinessCopilotProps {
   analysis: BusinessAnalysis | null
   onNeedCheckIn: () => void
   onOpenInsights: () => void
+  onAnalysisUpdated?: (analysis: BusinessAnalysis) => void
 }
 
 function formatConvDate(iso: string): string {
@@ -35,6 +36,7 @@ export function BusinessCopilot({
   analysis,
   onNeedCheckIn,
   onOpenInsights,
+  onAnalysisUpdated,
 }: BusinessCopilotProps) {
   const latestStored = getLatestAnalysis()
   const activeAnalysis = analysis ?? latestStored?.analysis ?? null
@@ -120,6 +122,9 @@ export function BusinessCopilot({
       setMode(result.mode)
       setMessages(listMessages(conversationId))
       refreshConversations()
+      if (result.refreshedAnalysis) {
+        onAnalysisUpdated?.(result.refreshedAnalysis)
+      }
     } finally {
       setBusy(false)
     }
@@ -279,7 +284,8 @@ export function BusinessCopilot({
                   How can I help {activeAnalysis.input.businessName}?
                 </h2>
                 <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-                  Ask about cash, profits, risks, or growth. Answers use your
+                  Ask about cash, profits, risks, or growth — or manage notes and
+                  records (“create a note…”, “show my notes”). Answers use your
                   latest check-in numbers and stay framed as business insights —
                   not financial advice.
                 </p>
@@ -350,7 +356,7 @@ export function BusinessCopilot({
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about cash, expansion, risks…"
+                placeholder="Ask about cash, notes, records…"
                 disabled={busy}
                 className="h-12 flex-1 rounded-xl border border-line bg-panel px-4 text-sm outline-none transition focus:border-accent/50 disabled:opacity-60"
               />

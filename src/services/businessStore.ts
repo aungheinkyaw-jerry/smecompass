@@ -26,12 +26,85 @@ export function listBusinessProfiles(userId = getCurrentUser().id): BusinessProf
   return readJson<BusinessProfile[]>(PROFILES_KEY, []).filter((p) => p.userId === userId)
 }
 
+export function getBusinessProfile(
+  profileId: string,
+  userId = getCurrentUser().id,
+): BusinessProfile | null {
+  const profile = readJson<BusinessProfile[]>(PROFILES_KEY, []).find((p) => p.id === profileId)
+  if (!profile) return null
+  if (profile.userId !== userId) {
+    throw new Error('Access denied: this business profile belongs to another user.')
+  }
+  return profile
+}
+
 export function getLatestBusinessProfile(
   userId = getCurrentUser().id,
 ): BusinessProfile | null {
   const profiles = listBusinessProfiles(userId)
   if (profiles.length === 0) return null
   return [...profiles].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] ?? null
+}
+
+export function createBusinessProfile(
+  input: BusinessInput,
+  userId = getCurrentUser().id,
+): BusinessProfile {
+  const created: BusinessProfile = {
+    id: id('biz'),
+    userId,
+    input,
+    updatedAt: new Date().toISOString(),
+  }
+  const all = readJson<BusinessProfile[]>(PROFILES_KEY, [])
+  writeJson(PROFILES_KEY, [...all, created])
+  return created
+}
+
+export function updateBusinessProfile(
+  profileId: string,
+  inputPatch: Partial<BusinessInput>,
+  userId = getCurrentUser().id,
+): BusinessProfile {
+  const all = readJson<BusinessProfile[]>(PROFILES_KEY, [])
+  const idx = all.findIndex((p) => p.id === profileId)
+  if (idx < 0) throw new Error('Business profile not found')
+  if (all[idx]!.userId !== userId) {
+    throw new Error('Access denied: this business profile belongs to another user.')
+  }
+  const updated: BusinessProfile = {
+    ...all[idx]!,
+    input: { ...all[idx]!.input, ...inputPatch },
+    updatedAt: new Date().toISOString(),
+  }
+  all[idx] = updated
+  writeJson(PROFILES_KEY, all)
+  return updated
+}
+
+export function deleteBusinessProfile(
+  profileId: string,
+  userId = getCurrentUser().id,
+): BusinessProfile {
+  const all = readJson<BusinessProfile[]>(PROFILES_KEY, [])
+  const profile = all.find((p) => p.id === profileId)
+  if (!profile) throw new Error('Business profile not found')
+  if (profile.userId !== userId) {
+    throw new Error('Access denied: this business profile belongs to another user.')
+  }
+  writeJson(
+    PROFILES_KEY,
+    all.filter((p) => p.id !== profileId),
+  )
+  // Cascade analyses for this profile owned by the same user
+  const analyses = readJson<StoredAnalysis[]>(ANALYSES_KEY, [])
+  writeJson(
+    ANALYSES_KEY,
+    analyses.filter(
+      (a) => !(a.businessProfileId === profileId && a.userId === userId),
+    ),
+  )
+  return profile
 }
 
 export function saveBusinessProfile(
@@ -53,14 +126,7 @@ export function saveBusinessProfile(
     return updated
   }
 
-  const created: BusinessProfile = {
-    id: id('biz'),
-    userId,
-    input,
-    updatedAt: now,
-  }
-  writeJson(PROFILES_KEY, [...all, created])
-  return created
+  return createBusinessProfile(input, userId)
 }
 
 export function listAnalyses(userId = getCurrentUser().id): StoredAnalysis[] {
