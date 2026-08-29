@@ -2,11 +2,13 @@ import { useCallback, useState } from 'react'
 import type { AppStep, BusinessAnalysis, BusinessInput } from './types'
 import { analyzeBusiness } from './lib/analysis'
 import { DEMO_BUSINESS } from './lib/demo'
+import { persistBusinessSnapshot } from './services/businessStore'
 import { AppShell } from './components/AppShell'
 import { Landing } from './components/Landing'
 import { BusinessForm } from './components/BusinessForm'
 import { AnalysisLoading } from './components/AnalysisLoading'
 import { Dashboard } from './components/Dashboard'
+import { BusinessCopilot } from './components/BusinessCopilot'
 
 export default function App() {
   const [step, setStep] = useState<AppStep>('landing')
@@ -15,8 +17,6 @@ export default function App() {
 
   const goHome = () => {
     setStep('landing')
-    setDraft(null)
-    setAnalysis(null)
   }
 
   const startAnalyze = () => {
@@ -25,14 +25,18 @@ export default function App() {
   }
 
   const startDemo = () => {
+    const next = analyzeBusiness(DEMO_BUSINESS)
     setDraft(DEMO_BUSINESS)
-    setAnalysis(analyzeBusiness(DEMO_BUSINESS))
+    setAnalysis(next)
+    persistBusinessSnapshot(next)
     setStep('loading')
   }
 
   const handleFormSubmit = (data: BusinessInput) => {
+    const next = analyzeBusiness(data)
     setDraft(data)
-    setAnalysis(analyzeBusiness(data))
+    setAnalysis(next)
+    persistBusinessSnapshot(next)
     setStep('loading')
   }
 
@@ -40,10 +44,21 @@ export default function App() {
     setStep('dashboard')
   }, [])
 
+  const goInsights = () => {
+    if (analysis) setStep('dashboard')
+    else setStep('form')
+  }
+
+  const goCopilot = () => setStep('copilot')
+
   return (
     <AppShell
       compact={step !== 'landing'}
       onHome={goHome}
+      activeStep={step}
+      hasInsights={Boolean(analysis)}
+      onNavigateInsights={goInsights}
+      onNavigateCopilot={goCopilot}
       rightSlot={
         step === 'landing' ? (
           <button
@@ -53,8 +68,6 @@ export default function App() {
           >
             Try demo
           </button>
-        ) : step === 'dashboard' ? (
-          <span className="text-xs text-muted">Insights ready</span>
         ) : null
       }
     >
@@ -77,8 +90,20 @@ export default function App() {
       {step === 'dashboard' && analysis && (
         <Dashboard
           analysis={analysis}
-          onRestart={goHome}
+          onRestart={() => {
+            setDraft(null)
+            setAnalysis(null)
+            setStep('landing')
+          }}
           onEdit={() => setStep('form')}
+          onOpenCopilot={goCopilot}
+        />
+      )}
+      {step === 'copilot' && (
+        <BusinessCopilot
+          analysis={analysis}
+          onNeedCheckIn={startAnalyze}
+          onOpenInsights={goInsights}
         />
       )}
     </AppShell>

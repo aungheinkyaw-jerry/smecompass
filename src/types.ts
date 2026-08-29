@@ -68,10 +68,49 @@ export interface BusinessAnalysis {
   disclaimer: string
 }
 
-export type AppStep = 'landing' | 'form' | 'loading' | 'dashboard'
+/** App navigation / flow steps */
+export type AppStep = 'landing' | 'form' | 'loading' | 'dashboard' | 'copilot'
 
-export interface ChatMessage {
+export interface User {
   id: string
+  name: string
+  email: string
+  isDemo: boolean
+}
+
+export interface BusinessProfile {
+  id: string
+  userId: string
+  input: BusinessInput
+  updatedAt: string
+}
+
+export interface StoredAnalysis {
+  id: string
+  userId: string
+  businessProfileId: string
+  analysis: BusinessAnalysis
+  createdAt: string
+}
+
+export interface Conversation {
+  id: string
+  userId: string
+  businessProfileId: string | null
+  analysisId: string | null
+  title: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Message {
+  id: string
+  conversationId: string
+  userId: string
   role: 'user' | 'assistant'
   content: string
+  createdAt: string
 }
+
+/** @deprecated Prefer Message — kept for transitional typing */
+export type ChatMessage = Pick<Message, 'id' | 'role' | 'content'>

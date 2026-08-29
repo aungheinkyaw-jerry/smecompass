@@ -1,13 +1,33 @@
 import type { ReactNode } from 'react'
+import type { AppStep } from '../types'
 
 interface ShellProps {
   children: ReactNode
   compact?: boolean
   onHome?: () => void
+  activeStep?: AppStep
+  onNavigateInsights?: () => void
+  onNavigateCopilot?: () => void
+  hasInsights?: boolean
   rightSlot?: ReactNode
 }
 
-export function AppShell({ children, compact, onHome, rightSlot }: ShellProps) {
+export function AppShell({
+  children,
+  compact,
+  onHome,
+  activeStep,
+  onNavigateInsights,
+  onNavigateCopilot,
+  hasInsights,
+  rightSlot,
+}: ShellProps) {
+  const showAppNav =
+    activeStep === 'dashboard' ||
+    activeStep === 'copilot' ||
+    activeStep === 'form' ||
+    activeStep === 'loading'
+
   return (
     <div className="relative min-h-dvh overflow-x-hidden bg-ink text-text">
       <div
@@ -32,12 +52,12 @@ export function AppShell({ children, compact, onHome, rightSlot }: ShellProps) {
 
       <header className="relative z-10 border-b border-line/60 bg-ink/40 backdrop-blur-md">
         <div
-          className={`mx-auto flex items-center justify-between px-4 sm:px-6 ${compact ? 'h-14 max-w-6xl' : 'h-16 max-w-6xl'}`}
+          className={`mx-auto flex items-center justify-between gap-3 px-4 sm:px-6 ${compact ? 'h-14 max-w-6xl' : 'h-16 max-w-6xl'}`}
         >
           <button
             type="button"
             onClick={onHome}
-            className="group flex items-center gap-2.5 text-left"
+            className="group flex shrink-0 items-center gap-2.5 text-left"
             aria-label="SME Compass home"
           >
             <span className="grid h-8 w-8 place-items-center rounded-lg border border-accent/30 bg-panel text-accent">
@@ -53,7 +73,7 @@ export function AppShell({ children, compact, onHome, rightSlot }: ShellProps) {
               </svg>
             </span>
             <span>
-              <span className="block font-display text-[15px] font-bold tracking-tight group-hover:text-accent transition-colors">
+              <span className="block font-display text-[15px] font-bold tracking-tight transition-colors group-hover:text-accent">
                 SME Compass
               </span>
               <span className="hidden text-[11px] text-muted sm:block">
@@ -61,11 +81,55 @@ export function AppShell({ children, compact, onHome, rightSlot }: ShellProps) {
               </span>
             </span>
           </button>
+
+          {showAppNav && (
+            <nav className="flex items-center gap-1 rounded-xl border border-line bg-panel/70 p-1">
+              <NavButton
+                label="Insights"
+                active={activeStep === 'dashboard' || activeStep === 'form' || activeStep === 'loading'}
+                onClick={onNavigateInsights}
+                disabled={!hasInsights && activeStep !== 'form' && activeStep !== 'loading'}
+              />
+              <NavButton
+                label="Business Copilot"
+                active={activeStep === 'copilot'}
+                onClick={onNavigateCopilot}
+              />
+            </nav>
+          )}
+
           {rightSlot}
         </div>
       </header>
 
       <main className="relative z-10">{children}</main>
     </div>
+  )
+}
+
+function NavButton({
+  label,
+  active,
+  onClick,
+  disabled,
+}: {
+  label: string
+  active?: boolean
+  onClick?: () => void
+  disabled?: boolean
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition sm:px-3 sm:text-sm ${
+        active
+          ? 'bg-accent/15 text-accent'
+          : 'text-muted hover:text-text'
+      } disabled:cursor-not-allowed disabled:opacity-40`}
+    >
+      {label}
+    </button>
   )
 }

@@ -1,15 +1,15 @@
 import type { BusinessAnalysis, InsightBlock } from '../types'
 import { formatDays, formatMMK, formatPercent } from '../lib/format'
 import { healthBadge, healthLabel, healthTone } from '../lib/healthUi'
-import { AskChat } from './AskChat'
 
 interface DashboardProps {
   analysis: BusinessAnalysis
   onRestart: () => void
   onEdit: () => void
+  onOpenCopilot: () => void
 }
 
-export function Dashboard({ analysis, onRestart, onEdit }: DashboardProps) {
+export function Dashboard({ analysis, onRestart, onEdit, onOpenCopilot }: DashboardProps) {
   const { input, metrics, healthScore, healthLevel } = analysis
 
   return (
@@ -27,6 +27,13 @@ export function Dashboard({ analysis, onRestart, onEdit }: DashboardProps) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={onOpenCopilot}
+            className="h-10 rounded-lg bg-accent px-4 text-sm font-semibold text-ink transition hover:bg-accent-dim"
+          >
+            Open Business Copilot
+          </button>
           <button
             type="button"
             onClick={onEdit}
@@ -132,8 +139,22 @@ export function Dashboard({ analysis, onRestart, onEdit }: DashboardProps) {
         </div>
       </div>
 
-      <div className="mt-4">
-        <AskChat analysis={analysis} />
+      <div className="mt-4 rounded-2xl border border-line bg-panel/80 p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <h2 className="font-display text-lg font-bold">Business Copilot</h2>
+          <p className="mt-1 max-w-xl text-sm text-muted">
+            Ask personalized questions about cash, expansion, and priorities —
+            grounded in this snapshot. Continues in a dedicated chat workspace
+            with conversation history.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenCopilot}
+          className="mt-4 inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-accent px-5 text-sm font-semibold text-ink transition hover:bg-accent-dim sm:mt-0"
+        >
+          Ask Business Copilot
+        </button>
       </div>
 
       <p className="mt-6 text-center text-xs leading-relaxed text-muted/80">
