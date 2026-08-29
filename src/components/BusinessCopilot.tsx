@@ -159,12 +159,12 @@ export function BusinessCopilot({
   const isWelcome = messages.length === 0
 
   return (
-    <section className="relative mx-auto flex h-[calc(100dvh-3.5rem)] max-w-6xl flex-col px-0 sm:px-4 sm:py-4">
-      <div className="relative flex min-h-0 flex-1 overflow-hidden border-line bg-panel/60 sm:rounded-2xl sm:border">
+    <section className="relative mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-6xl flex-col px-0 sm:h-[calc(100dvh-3.5rem)] sm:px-4 sm:py-4">
+      <div className="relative flex min-h-[calc(100dvh-3.5rem)] flex-1 overflow-hidden border-line bg-panel/60 sm:min-h-0 sm:rounded-2xl sm:border">
         {/* Sidebar */}
         <aside
-          className={`absolute inset-y-0 left-0 z-20 flex w-[280px] flex-col border-r border-line bg-ink-2 transition-transform duration-200 sm:static sm:z-0 ${
-            sidebarOpen ? 'translate-x-0' : '-translate-x-full sm:translate-x-0'
+          className={`absolute inset-y-0 left-0 z-20 flex w-[min(280px,85vw)] flex-col border-r border-line bg-ink-2 transition-transform duration-200 sm:static sm:z-0 sm:w-[280px] sm:translate-x-0 ${
+            sidebarOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
           <div className="border-b border-line p-3 sm:p-4">

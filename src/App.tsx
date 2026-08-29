@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type { AppStep, BusinessAnalysis, BusinessInput } from './types'
 import { analyzeBusiness } from './lib/analysis'
 import { DEMO_BUSINESS } from './lib/demo'
@@ -14,6 +14,10 @@ export default function App() {
   const [step, setStep] = useState<AppStep>('landing')
   const [draft, setDraft] = useState<BusinessInput | null>(null)
   const [analysis, setAnalysis] = useState<BusinessAnalysis | null>(null)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [step])
 
   const goHome = () => {
     setStep('landing')
